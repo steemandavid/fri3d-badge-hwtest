@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 — upstream lora.SX1262 API support (v0.5.2 → v0.5.3)
+
+`_probe_lora()` now works with both the legacy `drivers.lora.sx1262` driver and the
+upstream `lora.SX1262` driver used by MicroPythonOS PR #231. The legacy path still calls
+`sx.standby()` and checks for error 0; the upstream path calls `reinit()` after the CH32
+reset and checks the decoded `_get_status()` mode/command like the driver does on start-up.
+No behaviour changes on current firmware.
+
+Bumped `org.fri3d.hwtest` to **0.5.3**.
+
 ## 2026-08-01 — LoRa hardware reset via CH32 expander (v0.5.1 → v0.5.2)
 
 The 2026-07-30 session (below) concluded the LoRa chip had **no working reset line** and

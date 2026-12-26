@@ -200,8 +200,7 @@ class HwTest(Activity):
             for _ in (1, 2):
                 self._reset_lora_via_ch32()
                 time.sleep_ms(settle)
-                state = sx.standby()
-                if state == 0:  # _ERR_NONE in the driver -- a coherent response
+                if self._radio_ok(sx):
                     self._lora_status = ('OK', C_PASS, True)
                     return
                 settle = LORA_SETTLE_MS  # the retry no longer needs the boot-settle delay
@@ -211,6 +210,19 @@ class HwTest(Activity):
             self._lora_status = ('???', C_WARN, False)
         except Exception:
             self._lora_status = ('err', C_WARN, False)
+
+    @staticmethod
+    def _radio_ok(sx):
+        if hasattr(sx, 'begin'):        # legacy drivers.lora.sx1262 API through 0.25.x
+            return sx.standby() == 0    # _ERR_NONE in the driver -- a coherent response
+        # upstream lora.SX1262: re-run constructor setup after the CH32 reset, then
+        # check the decoded GetStatus response like the driver's constructor does.
+        reinit = getattr(sx, 'reinit', None)
+        if reinit is not None:
+            reinit()
+        sx.standby()
+        mode, cmd = sx._get_status()
+        return mode in (2, 3) and cmd <= 1
 
     # ---- splash / startup screen ----
     def _build_splash(self):
